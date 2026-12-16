@@ -69,12 +69,25 @@
       font-size: 26px;
     }
 
-    #status {
+    .status {
       margin: 16px 0;
       padding: 12px;
       border-radius: 8px;
       background: #f2eee5;
       font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      margin-top: 12px;
+      border: 1px solid #d9c9ad;
+      border-radius: 8px;
+      background: #fff;
+      color: #50413d;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 6px;
     }
 
     button {
@@ -94,6 +107,10 @@
       cursor: not-allowed;
     }
 
+    .secondary {
+      background: #b78c87;
+    }
+
     .error {
       color: #a33;
     }
@@ -103,7 +120,20 @@
     }
 
     .hidden {
-      display: none;
+      display: none !important;
+    }
+
+    #message {
+      margin-top: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .small-note {
+      margin-top: 12px;
+      color: #897b72;
+      font-size: 12px;
+      line-height: 1.5;
     }
   </style>
 </head>
@@ -121,10 +151,37 @@
     <section id="guestInfo" class="hidden">
       <div class="subtitle">Welcome</div>
       <div id="guestName"></div>
-      <div id="status"></div>
-      <button id="checkinButton" onclick="confirmCheckIn()">
-        Konfirmasi Check-in
-      </button>
+      <div id="status" class="status"></div>
+
+      <section id="loginSection" class="hidden">
+        <div class="divider"></div>
+        <div><strong>Usher Access</strong></div>
+        <p class="subtitle">Masukkan PIN petugas untuk melanjutkan check-in.</p>
+
+        <input
+          type="password"
+          id="pinInput"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="6"
+          placeholder="••••••"
+          autocomplete="off"
+        >
+
+        <button id="loginButton" onclick="loginUsher()">
+          Login Petugas
+        </button>
+      </section>
+
+      <section id="checkinSection" class="hidden">
+        <button id="checkinButton" onclick="confirmCheckIn()">
+          Konfirmasi Check-in
+        </button>
+
+        <button class="secondary" onclick="logoutUsher()">
+          Logout Petugas
+        </button>
+      </section>
     </section>
 
     <div id="message"></div>
@@ -134,11 +191,19 @@
     const params = new URLSearchParams(window.location.search);
     const qrToken = params.get('checkin');
 
+    const SESSION_KEY = 'wedding_usher_session';
+
     const loading = document.getElementById('loading');
     const guestInfo = document.getElementById('guestInfo');
     const guestName = document.getElementById('guestName');
-    const status = document.getElementById('status');
+    const statusBox = document.getElementById('status');
     const message = document.getElementById('message');
+
+    const loginSection = document.getElementById('loginSection');
+    const checkinSection = document.getElementById('checkinSection');
+
+    const pinInput = document.getElementById('pinInput');
+    const loginButton = document.getElementById('loginButton');
     const checkinButton = document.getElementById('checkinButton');
 
     let currentGuest = null;
@@ -148,6 +213,26 @@
       guestInfo.classList.add('hidden');
       message.textContent = text;
       message.className = 'error';
+    }
+
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = type || '';
+    }
+
+    function getSession() {
+      return localStorage.getItem(SESSION_KEY);
+    }
+
+    function showLogin() {
+      loginSection.classList.remove('hidden');
+      checkinSection.classList.add('hidden');
+      pinInput.value = '';
+    }
+
+    function showCheckin() {
+      loginSection.classList.add('hidden');
+      checkinSection.classList.remove('hidden');
     }
 
     async function loadGuest() {
@@ -173,17 +258,29 @@
 
         loading.classList.add('hidden');
         guestInfo.classList.remove('hidden');
+
         guestName.textContent = data.name;
 
         if (data.attendance !== 'Hadir') {
-          status.textContent = 'Tamu tidak terdaftar hadir.';
-          checkinButton.disabled = true;
-        } else if (data.checkInStatus === 'Checked-in') {
-          status.textContent = 'Tamu sudah melakukan check-in.';
-          checkinButton.disabled = true;
+          statusBox.textContent = 'Tamu tidak terdaftar sebagai hadir.';
+          loginSection.classList.add('hidden');
+          checkinSection.classList.add('hidden');
+          return;
+        }
+
+        if (data.checkInStatus === 'Checked-in') {
+          statusBox.textContent = 'Tamu sudah melakukan check-in.';
+          loginSection.classList.add('hidden');
+          checkinSection.classList.add('hidden');
+          return;
+        }
+
+        statusBox.textContent = 'Status: Belum Check-in';
+
+        if (getSession()) {
+          showCheckin();
         } else {
-          status.textContent = 'Status: Belum Check-in';
-          checkinButton.disabled = false;
+          showLogin();
         }
 
       } catch (error) {
@@ -192,8 +289,55 @@
       }
     }
 
+    async function loginUsher() {
+      const pin = pinInput.value.trim();
+
+      if (!/^[0-9]{6}$/.test(pin)) {
+        showMessage('Masukkan PIN 6 digit.', 'error');
+        return;
+      }
+
+      loginButton.disabled = true;
+      loginButton.textContent = 'Memeriksa PIN...';
+
+      try {
+        const { data, error } = await supabaseClient.rpc(
+          'usher_login',
+          { p_pin: pin }
+        );
+
+        if (error) throw error;
+
+        if (!data || !data.success || !data.sessionToken) {
+          throw new Error(data?.message || 'Login gagal.');
+        }
+
+        localStorage.setItem(SESSION_KEY, data.sessionToken);
+
+        pinInput.value = '';
+        showMessage('Login petugas berhasil.', 'success');
+        showCheckin();
+
+      } catch (error) {
+        console.error(error);
+        showMessage(error.message || 'PIN tidak valid.', 'error');
+
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = 'Login Petugas';
+      }
+    }
+
     async function confirmCheckIn() {
       if (!currentGuest || !qrToken) return;
+
+      const sessionToken = getSession();
+
+      if (!sessionToken) {
+        showMessage('Sesi petugas tidak ditemukan. Silakan login.', 'error');
+        showLogin();
+        return;
+      }
 
       const confirmed = confirm(
         'Konfirmasi check-in untuk ' + currentGuest.name + '?'
@@ -207,31 +351,51 @@
       try {
         const { data, error } = await supabaseClient.rpc(
           'check_in_guest',
-          { p_token: qrToken }
+          {
+            p_token: qrToken,
+            p_usher_session: sessionToken
+          }
         );
 
         if (error) throw error;
 
         if (!data || !data.success) {
-          throw new Error(data?.message || 'Check-in gagal.');
+          const errorMessage = data?.message || 'Check-in gagal.';
+
+          if (
+            errorMessage.toLowerCase().includes('sesi petugas')
+          ) {
+            localStorage.removeItem(SESSION_KEY);
+            showLogin();
+          }
+
+          throw new Error(errorMessage);
         }
 
-        status.textContent = 'Check-in berhasil!';
-        status.className = 'success';
-        message.textContent = data.message || 'Tamu berhasil check-in.';
-        message.className = 'success';
+        statusBox.textContent = 'Check-in berhasil!';
+        statusBox.className = 'status success';
 
-        checkinButton.textContent = 'Sudah Check-in';
-        checkinButton.disabled = true;
+        showMessage(
+          data.message || 'Tamu berhasil check-in.',
+          'success'
+        );
+
+        checkinSection.classList.add('hidden');
 
       } catch (error) {
         console.error(error);
-        message.textContent = error.message || 'Check-in gagal.';
-        message.className = 'error';
+        showMessage(error.message || 'Check-in gagal.', 'error');
 
         checkinButton.textContent = 'Coba Lagi';
         checkinButton.disabled = false;
       }
+    }
+
+    function logoutUsher() {
+      localStorage.removeItem(SESSION_KEY);
+
+      showLogin();
+      showMessage('Petugas berhasil logout.', 'success');
     }
 
     loadGuest();
