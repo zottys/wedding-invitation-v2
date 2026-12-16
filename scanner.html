@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wedding Check-in | Naufal & Firza</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8f3e9;
+      color: #50413d;
+      font-family: Arial, sans-serif;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      padding: 32px 24px;
+      background: #fffdf7;
+      border: 1px solid #d9c9ad;
+      border-radius: 18px;
+      text-align: center;
+      box-shadow: 0 8px 30px rgba(80, 65, 61, 0.08);
+    }
+
+    .eyebrow {
+      color: #b99a68;
+      letter-spacing: 3px;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 12px 0 6px;
+      font-family: Georgia, serif;
+      font-weight: normal;
+      font-size: 32px;
+    }
+
+    .subtitle {
+      color: #897b72;
+      font-size: 14px;
+    }
+
+    .divider {
+      width: 55px;
+      height: 1px;
+      margin: 24px auto;
+      background: #b99a68;
+    }
+
+    #guestName {
+      margin: 20px 0 8px;
+      font-family: Georgia, serif;
+      font-size: 26px;
+    }
+
+    #status {
+      margin: 16px 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: #f2eee5;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #8d9984;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+
+    .error {
+      color: #a33;
+    }
+
+    .success {
+      color: #54704d;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <div class="eyebrow">Wedding Reception</div>
+    <h1>Naufal & Firza</h1>
+    <div class="subtitle">Guest Check-in</div>
+
+    <div class="divider"></div>
+
+    <div id="loading">Memeriksa QR Code...</div>
+
+    <section id="guestInfo" class="hidden">
+      <div class="subtitle">Welcome</div>
+      <div id="guestName"></div>
+      <div id="status"></div>
+      <button id="checkinButton" onclick="confirmCheckIn()">
+        Konfirmasi Check-in
+      </button>
+    </section>
+
+    <div id="message"></div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const qrToken = params.get('checkin');
+
+    const loading = document.getElementById('loading');
+    const guestInfo = document.getElementById('guestInfo');
+    const guestName = document.getElementById('guestName');
+    const status = document.getElementById('status');
+    const message = document.getElementById('message');
+    const checkinButton = document.getElementById('checkinButton');
+
+    let currentGuest = null;
+
+    function showError(text) {
+      loading.classList.add('hidden');
+      guestInfo.classList.add('hidden');
+      message.textContent = text;
+      message.className = 'error';
+    }
+
+    async function loadGuest() {
+      if (!qrToken) {
+        showError('QR Code tidak valid. Token tidak ditemukan.');
+        return;
+      }
+
+      try {
+        const { data, error } = await supabaseClient.rpc(
+          'get_qr_member',
+          { p_token: qrToken }
+        );
+
+        if (error) throw error;
+
+        if (!data || !data.memberId) {
+          showError('Data tamu tidak ditemukan.');
+          return;
+        }
+
+        currentGuest = data;
+
+        loading.classList.add('hidden');
+        guestInfo.classList.remove('hidden');
+        guestName.textContent = data.name;
+
+        if (data.attendance !== 'Hadir') {
+          status.textContent = 'Tamu tidak terdaftar hadir.';
+          checkinButton.disabled = true;
+        } else if (data.checkInStatus === 'Checked-in') {
+          status.textContent = 'Tamu sudah melakukan check-in.';
+          checkinButton.disabled = true;
+        } else {
+          status.textContent = 'Status: Belum Check-in';
+          checkinButton.disabled = false;
+        }
+
+      } catch (error) {
+        console.error(error);
+        showError('Gagal mengambil data tamu. Periksa koneksi internet.');
+      }
+    }
+
+    async function confirmCheckIn() {
+      if (!currentGuest || !qrToken) return;
+
+      const confirmed = confirm(
+        'Konfirmasi check-in untuk ' + currentGuest.name + '?'
+      );
+
+      if (!confirmed) return;
+
+      checkinButton.disabled = true;
+      checkinButton.textContent = 'Memproses...';
+
+      try {
+        const { data, error } = await supabaseClient.rpc(
+          'check_in_guest',
+          { p_token: qrToken }
+        );
+
+        if (error) throw error;
+
+        if (!data || !data.success) {
+          throw new Error(data?.message || 'Check-in gagal.');
+        }
+
+        status.textContent = 'Check-in berhasil!';
+        status.className = 'success';
+        message.textContent = data.message || 'Tamu berhasil check-in.';
+        message.className = 'success';
+
+        checkinButton.textContent = 'Sudah Check-in';
+        checkinButton.disabled = true;
+
+      } catch (error) {
+        console.error(error);
+        message.textContent = error.message || 'Check-in gagal.';
+        message.className = 'error';
+
+        checkinButton.textContent = 'Coba Lagi';
+        checkinButton.disabled = false;
+      }
+    }
+
+    loadGuest();
+  </script>
+</body>
+</html>
