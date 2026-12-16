@@ -2,787 +2,1159 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>Naufal & Firza | Wedding Invitation</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-
-  <style>
-    :root {
-      --cream: #f8f3e9;
-      --paper: #fffdf7;
-      --rose: #b78c87;
-      --dark: #50413d;
-      --gold: #b99a68;
-      --sage: #8d9984;
-      --muted: #897b72;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--cream);
-      color: var(--dark);
-      font-family: 'Montserrat', sans-serif;
-      font-size: 13px;
-      line-height: 1.8;
-    }
-
-    button { font-family: inherit; cursor: pointer; }
-    .hidden { display: none !important; }
-
-    .page {
-      min-height: 100vh;
-      padding: 35px 18px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 760px;
-      margin: auto;
-    }
-
-    .eyebrow {
-      text-transform: uppercase;
-      letter-spacing: 4px;
-      font-size: 10px;
-      color: var(--gold);
-    }
-
-    .script {
-      font-family: 'Great Vibes', cursive;
-      font-weight: 400;
-    }
-
-    h1, h2, h3 {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 500;
-    }
-
-    .section-title {
-      font-family: 'Great Vibes', cursive;
-      font-size: 48px;
-      color: var(--rose);
-      line-height: 1.2;
-      margin: 8px 0 18px;
-    }
-
-    .primary-button {
-      border: 1px solid var(--gold);
-      color: white;
-      background: var(--rose);
-      padding: 13px 26px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      font-size: 10px;
-      transition: .25s;
-    }
-
-    .primary-button:hover { background: var(--dark); }
-
-    .primary-button:disabled {
-      cursor: not-allowed;
-      opacity: .55;
-    }
-
-    .secondary-button {
-      border: 1px solid var(--gold);
-      color: var(--dark);
-      background: transparent;
-      padding: 11px 22px;
-      letter-spacing: 1px;
-      font-size: 10px;
-      text-transform: uppercase;
-    }
-
-    /* INTRO */
-
-    #intro {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      background:
-        radial-gradient(ellipse at top, rgba(255,255,255,.8), transparent 70%),
-        var(--cream);
-    }
-
-    .intro-card {
-      max-width: 570px;
-      width: 100%;
-      padding: 45px 24px;
-      border: 1px solid rgba(185,154,104,.55);
-      outline: 1px solid rgba(185,154,104,.35);
-      outline-offset: 7px;
-      background: rgba(255,253,247,.72);
-    }
-
-    .intro-card h1 {
-      font-size: clamp(58px, 12vw, 88px);
-      line-height: 1;
-      color: var(--rose);
-      margin: 20px 0;
-    }
-
-    .intro-card p {
-      color: var(--muted);
-      font-size: 11px;
-      letter-spacing: 2px;
-    }
-
-    /* MAIN INVITATION */
-
-    #invitation { display: none; }
-
-    .hero {
-      min-height: 80vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 55px 20px;
-      background:
-        linear-gradient(rgba(248,243,233,.2), rgba(248,243,233,.85)),
-        radial-gradient(ellipse at center, #fffdf7, #e9dfd2);
-    }
-
-    .hero h1 {
-      font-family: 'Great Vibes', cursive;
-      font-size: clamp(70px, 15vw, 110px);
-      color: var(--rose);
-      line-height: 1;
-      margin: 20px 0;
-    }
-
-    .hero .date {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 23px;
-      letter-spacing: 3px;
-      margin-top: 28px;
-    }
-
-    .hero .guest-name {
-      margin-top: 35px;
-      font-size: 12px;
-      letter-spacing: 1px;
-    }
-
-    .content-section {
-      padding: 65px 20px;
-      text-align: center;
-    }
-
-    .content-section:nth-child(even) {
-      background: rgba(255,255,255,.42);
-    }
-
-    .story-frame {
-      max-width: 640px;
-      margin: 25px auto 0;
-      padding: 9px;
-      border: 1px solid rgba(185,154,104,.7);
-      background: var(--paper);
-      box-shadow: 0 12px 35px rgba(70,50,40,.08);
-    }
-
-    .story-frame iframe {
-      display: block;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border: 0;
-    }
-
-    .story-note {
-      max-width: 490px;
-      margin: 20px auto;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    /* EVENT CARDS */
-
-    .event-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      max-width: 650px;
-      margin: 30px auto;
-    }
-
-    .event-card {
-      background: var(--paper);
-      border: 1px solid rgba(185,154,104,.5);
-      padding: 25px 16px;
-    }
-
-    .event-card h3 {
-      font-size: 29px;
-      color: var(--rose);
-      margin: 8px 0;
-    }
-
-    .event-card .time {
-      font-size: 12px;
-      letter-spacing: 1px;
-      margin: 12px 0;
-    }
-
-    .event-card .address {
-      font-size: 10px;
-      color: var(--muted);
-      min-height: 65px;
-    }
-
-    .event-card a {
-      color: var(--rose);
-      font-size: 10px;
-      text-decoration: underline;
-    }
-
-    /* ENVELOPE */
-
-    .envelope-section {
-      padding: 75px 15px;
-      text-align: center;
-      background: #eee4d9;
-    }
-
-    .envelope {
-      position: relative;
-      width: min(310px, 85vw);
-      height: 205px;
-      margin: 60px auto 30px;
-      background: #d8b9a8;
-      box-shadow: 0 12px 25px rgba(60,40,30,.13);
-      cursor: pointer;
-      perspective: 900px;
-    }
-
-    .envelope::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: #e7cfc0;
-      clip-path: polygon(0 0, 100% 0, 50% 55%);
-      z-index: 4;
-      transform-origin: top;
-      transition: transform .8s ease;
-    }
-
-    .envelope::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: #c99e91;
-      clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
-      z-index: 2;
-    }
-
-    .envelope .letter {
-      position: absolute;
-      z-index: 3;
-      width: 88%;
-      height: 170px;
-      left: 6%;
-      top: 15px;
-      background: var(--paper);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      transition: transform 1s ease;
-      padding: 10px;
-    }
-
-    .envelope .letter strong {
-      font-family: 'Great Vibes', cursive;
-      color: var(--rose);
-      font-size: 35px;
-      font-weight: 400;
-    }
-
-    .envelope .seal {
-      position: absolute;
-      z-index: 5;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -10%);
-      width: 43px;
-      height: 43px;
-      background: var(--gold);
-      border-radius: 50%;
-      color: white;
-      display: grid;
-      place-items: center;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 20px;
-    }
-
-    .envelope.open::before {
-      transform: rotateX(180deg);
-      z-index: 1;
-    }
-
-    .envelope.open .letter {
-      transform: translateY(-125px);
-      z-index: 6;
-    }
-
-    .envelope.open .seal { opacity: 0; }
-
-    /* FLIP CARD */
-
-    .card-area {
-      display: none;
-      max-width: 430px;
-      margin: 55px auto 20px;
-      perspective: 1200px;
-    }
-
-    .flip-card {
-      position: relative;
-      width: 100%;
-      min-height: 530px;
-      transform-style: preserve-3d;
-      transition: transform .8s ease;
-      cursor: pointer;
-    }
-
-    .flip-card.flipped { transform: rotateY(180deg); }
-
-    .card-face {
-      position: absolute;
-      inset: 0;
-      min-height: 530px;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      background: var(--paper);
-      border: 1px solid var(--gold);
-      padding: 32px 23px;
-      box-shadow: 0 15px 35px rgba(50,40,30,.12);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-
-    .card-front {
-      background:
-        linear-gradient(rgba(255,253,247,.92), rgba(255,253,247,.92)),
-        radial-gradient(circle, #e6d4c5, #f8f3e9);
-    }
-
-    .card-front h2 {
-      font-family: 'Great Vibes', cursive;
-      color: var(--rose);
-      font-size: 62px;
-      line-height: 1.1;
-      margin: 12px 0;
-    }
-
-    .card-back {
-      transform: rotateY(180deg);
-      justify-content: flex-start;
-      overflow-y: auto;
-    }
-
-    .card-back h2 {
-      font-family: 'Great Vibes', cursive;
-      color: var(--rose);
-      font-size: 43px;
-      margin: 0 0 10px;
-    }
-
-    .flip-hint {
-      margin-top: 18px;
-      font-size: 10px;
-      letter-spacing: 2px;
-      color: var(--muted);
-    }
-
-    /* RSVP */
-
-    .rsvp-list {
-      width: 100%;
-      text-align: left;
-      margin-top: 15px;
-    }
-
-    .member-option {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding: 10px 8px;
-      border-bottom: 1px solid #e9dfd5;
-      font-size: 11px;
-    }
-
-    .member-option input {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--rose);
-      flex-shrink: 0;
-    }
-
-    .rsvp-submit {
-      margin-top: 22px;
-      width: 100%;
-    }
-
-    .rsvp-message {
-      margin-top: 14px;
-      font-size: 11px;
-      color: var(--sage);
-    }
-
-    .attending-count {
-      font-size: 10px;
-      color: var(--muted);
-      text-align: left;
-      width: 100%;
-      margin-top: 12px;
-    }
-
-    /* QR LINKS AFTER RSVP */
-
-    .qr-links-section {
-      display: none;
-      width: 100%;
-      margin-top: 22px;
-      padding: 18px 12px;
-      background: #f8f3e9;
-      border: 1px solid rgba(185,154,104,.55);
-      text-align: center;
-    }
-
-    .qr-links-section h3 {
-      color: var(--rose);
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 24px;
-      margin: 0 0 5px;
-    }
-
-    .qr-links-intro {
-      font-size: 10px;
-      color: var(--muted);
-      margin: 0 0 14px;
-    }
-
-    .qr-link-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 5px;
-      border-top: 1px solid #e5d9ce;
-      text-align: left;
-    }
-
-    .qr-link-name {
-      font-size: 11px;
-      overflow-wrap: anywhere;
-    }
-
-    .qr-link-button {
-      flex-shrink: 0;
-      display: inline-block;
-      padding: 7px 12px;
-      background: var(--rose);
-      color: white;
-      text-decoration: none;
-      font-size: 9px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    .qr-link-button:hover { background: var(--dark); }
-
-    .qr-links-note {
-      font-size: 9px;
-      color: var(--muted);
-      margin: 14px 0 0;
-    }
-
-    /* QR PAGE */
-
-    #qrPage {
-      display: none;
-      min-height: 100vh;
-      text-align: center;
-      align-items: center;
-      justify-content: center;
-      padding: 25px;
-    }
-
-    .qr-card {
-      background: var(--paper);
-      border: 1px solid var(--gold);
-      padding: 35px 24px;
-      max-width: 400px;
-      width: 100%;
-      margin: auto;
-    }
-
-    #qrCanvas {
-      display: flex;
-      justify-content: center;
-      margin: 25px auto;
-    }
-
-    #qrCanvas img,
-    #qrCanvas canvas {
-      margin: auto;
-    }
-
-    /* FOOTER */
-
-    footer {
-      text-align: center;
-      padding: 45px 15px;
-      background: #e9dfd2;
-      color: var(--muted);
-      font-size: 10px;
-      letter-spacing: 1px;
-    }
-
-    .loading {
-      color: var(--muted);
-      font-size: 12px;
-      padding: 30px;
-      text-align: center;
-    }
-
-    @media (max-width: 560px) {
-      .event-grid {
-        grid-template-columns: 1fr;
-        max-width: 330px;
-      }
-
-      .event-card .address { min-height: auto; }
-
-      .card-face { padding: 25px 17px; }
-
-      .flip-card,
-      .card-face { min-height: 560px; }
-
-      .qr-link-item {
-        align-items: flex-start;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f3e9">
+
+<title>Naufal & Firza | Wedding Invitation</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+
+<style>
+:root {
+  --cream: #f8f3e9;
+  --paper: #fffdf7;
+  --ivory: #f4eadb;
+  --sage: #89947d;
+  --green: #58664f;
+  --rose: #b98c83;
+  --gold: #b99a68;
+  --brown: #59483e;
+  --muted: #897b72;
+  --line: rgba(185,154,104,.45);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--brown);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+button { font: inherit; cursor: pointer; }
+a { color: inherit; }
+.hidden { display: none !important; }
+
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: var(--cream);
+  color: var(--muted);
+  text-align: center;
+  padding: 25px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-size: 9px;
+  color: var(--gold);
+}
+
+.script-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--rose);
+  font-size: clamp(38px, 10vw, 54px);
+  line-height: 1.1;
+  margin: 10px 0 20px;
+}
+
+.section {
+  position: relative;
+  padding: 75px 22px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.section-inner {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.section:nth-of-type(even) {
+  background: rgba(255,255,255,.35);
+}
+
+.primary-button {
+  display: inline-block;
+  border: 1px solid var(--gold);
+  background: var(--rose);
+  color: white;
+  padding: 13px 25px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: .25s;
+}
+
+.primary-button:hover {
+  background: var(--green);
+}
+
+.primary-button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.secondary-button {
+  display: inline-block;
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--brown);
+  padding: 11px 20px;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.divider-flower {
+  color: var(--gold);
+  letter-spacing: 9px;
+  margin: 22px 0;
+  font-size: 15px;
+}
+
+/* OPENING */
+
+#intro {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255,248,231,.1), rgba(248,243,233,.65)),
+    radial-gradient(ellipse at 50% 15%, #fff9e8 0%, #e9d8b9 50%, #a8ad88 100%);
+}
+
+#intro::before,
+#intro::after {
+  content: "";
+  position: absolute;
+  width: 150%;
+  height: 36%;
+  left: -25%;
+  bottom: -9%;
+  border-radius: 50% 50% 0 0;
+  background: #9ca783;
+  transform: rotate(-5deg);
+}
+
+#intro::after {
+  height: 25%;
+  bottom: -11%;
+  left: -15%;
+  background: #718467;
+  transform: rotate(5deg);
+}
+
+.meadow-flower {
+  position: absolute;
+  z-index: 1;
+  color: rgba(255,253,247,.8);
+  font-size: 25px;
+  pointer-events: none;
+}
+
+.flower-one { left: 9%; bottom: 18%; }
+.flower-two { right: 12%; bottom: 26%; font-size: 18px; }
+.flower-three { right: 19%; top: 18%; font-size: 15px; }
+
+.opening-content {
+  width: 100%;
+  max-width: 390px;
+  position: relative;
+  z-index: 3;
+  padding: 30px 20px;
+}
+
+.opening-content .small-title {
+  letter-spacing: 4px;
+  font-size: 9px;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+.opening-content h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(48px, 13vw, 70px);
+  font-weight: 500;
+  line-height: .95;
+  color: var(--brown);
+  margin: 17px 0;
+}
+
+.opening-content .tagline {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--green);
+}
+
+.opening-date {
+  letter-spacing: 3px;
+  font-size: 11px;
+  margin: 25px 0;
+}
+
+.envelope {
+  position: relative;
+  width: min(285px, 82vw);
+  height: 180px;
+  margin: 32px auto 25px;
+  background: #d8bca6;
+  box-shadow: 0 18px 35px rgba(70,50,35,.2);
+  cursor: pointer;
+  perspective: 900px;
+}
+
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  background: #d8bca6;
+}
+
+.envelope-letter {
+  position: absolute;
+  z-index: 2;
+  width: 86%;
+  height: 145px;
+  left: 7%;
+  top: 17px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transition: transform 1s ease;
+}
+
+.envelope-letter strong {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--rose);
+}
+
+.envelope-letter small {
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+.envelope-flap {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: #e8cfb9;
+  clip-path: polygon(0 0, 100% 0, 50% 58%);
+  transform-origin: top;
+  transition: transform .8s ease;
+}
+
+.envelope-front {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #c99f8d;
+  clip-path: polygon(0 0, 50% 57%, 100% 0, 100% 100%, 0 100%);
+}
+
+.envelope-seal {
+  position: absolute;
+  z-index: 5;
+  top: 53%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: var(--gold);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  transition: opacity .3s;
+}
+
+.envelope.open .envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+.envelope.open .envelope-letter {
+  transform: translateY(-105px);
+  z-index: 5;
+}
+
+.envelope.open .envelope-seal { opacity: 0; }
+
+.opening-instruction {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--green);
+  text-transform: uppercase;
+}
+
+/* MUSIC CONTROL */
+
+.music-control {
+  position: fixed;
+  z-index: 100;
+  right: 17px;
+  bottom: 20px;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: rgba(255,253,247,.92);
+  color: var(--green);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  box-shadow: 0 4px 15px rgba(60,40,30,.12);
+}
+
+/* MAIN INVITATION */
+
+#invitation { display: none; }
+
+.story-section {
+  padding: 70px 20px 55px;
+  background: var(--paper);
+  text-align: center;
+}
+
+.story-video-frame {
+  max-width: 440px;
+  margin: 25px auto;
+  border: 7px solid #fff;
+  outline: 1px solid var(--line);
+  box-shadow: 0 12px 30px rgba(70,50,35,.12);
+  background: #e8dfd1;
+}
+
+.story-video-frame video {
+  display: block;
+  width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+  background: #e8dfd1;
+}
+
+.story-note {
+  max-width: 350px;
+  margin: 15px auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* COUPLE ANIMATION */
+
+#coupleFilmSection {
+  display: none;
+  padding: 30px 15px 55px;
+  text-align: center;
+  background: var(--paper);
+  animation: fadeIn 1.2s ease both;
+}
+
+.couple-film-frame {
+  max-width: 440px;
+  margin: 0 auto;
+  background: #e9dfd2;
+  box-shadow: 0 12px 35px rgba(70,50,35,.12);
+}
+
+.couple-film-frame video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  object-fit: cover;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* COUNTDOWN */
+
+.countdown-section {
+  background:
+    linear-gradient(rgba(248,243,233,.88), rgba(248,243,233,.93)),
+    radial-gradient(ellipse at center, #e6d8bf, #a7ad8e);
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  max-width: 390px;
+  margin: 30px auto 10px;
+}
+
+.countdown-item {
+  padding: 15px 3px;
+  background: rgba(255,253,247,.78);
+  border: 1px solid var(--line);
+}
+
+.countdown-number {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  line-height: 1.2;
+  color: var(--green);
+}
+
+.countdown-label {
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* COUPLE PROFILE */
+
+.profile-card {
+  margin: 30px auto;
+  max-width: 350px;
+}
+
+.profile-image {
+  width: min(270px, 75vw);
+  aspect-ratio: 3 / 4;
+  margin: 0 auto 20px;
+  border: 7px solid var(--paper);
+  outline: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse at 50% 25%, #f5e5d1, transparent 60%),
+    linear-gradient(145deg, #b4b995, #e5cdbb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(89,72,62,.65);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 16px;
+  box-shadow: 0 12px 28px rgba(70,50,35,.1);
+}
+
+.profile-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 31px;
+  line-height: 1.2;
+  margin: 10px 0;
+  color: var(--brown);
+}
+
+.profile-parents {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* EVENT DETAILS */
+
+.event-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 28px 20px;
+  margin: 20px auto;
+  max-width: 390px;
+  box-shadow: 0 8px 25px rgba(70,50,35,.04);
+}
+
+.event-card h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 31px;
+  font-weight: 500;
+  color: var(--rose);
+  margin: 7px 0;
+}
+
+.event-time {
+  letter-spacing: 1px;
+  font-size: 11px;
+  margin: 10px 0;
+}
+
+.event-venue {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.event-address {
+  color: var(--muted);
+  font-size: 10px;
+  margin: 10px 0 15px;
+}
+
+.map-link {
+  color: var(--green);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-underline-offset: 4px;
+}
+
+.dress-code {
+  max-width: 390px;
+  margin: 35px auto 0;
+  padding: 24px 18px;
+  background: rgba(255,253,247,.65);
+  border: 1px solid var(--line);
+}
+
+.dress-code h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  color: var(--rose);
+  margin: 5px 0;
+}
+
+.color-dots {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 18px 0 8px;
+}
+
+.color-dot {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  border: 1px solid rgba(0,0,0,.08);
+}
+
+/* RSVP ENVELOPE AND CARD */
+
+.rsvp-section {
+  background: #eee6d9;
+}
+
+.rsvp-envelope {
+  position: relative;
+  width: min(300px, 85vw);
+  height: 190px;
+  margin: 40px auto 20px;
+  background: #d8b9a8;
+  box-shadow: 0 12px 25px rgba(60,40,30,.13);
+  cursor: pointer;
+}
+
+.rsvp-envelope::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #e7cfc0;
+  clip-path: polygon(0 0, 100% 0, 50% 55%);
+  z-index: 4;
+  transform-origin: top;
+  transition: transform .8s ease;
+}
+
+.rsvp-envelope::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #c99e91;
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  z-index: 2;
+}
+
+.rsvp-envelope .letter {
+  position: absolute;
+  z-index: 3;
+  width: 88%;
+  height: 155px;
+  left: 6%;
+  top: 15px;
+  background: var(--paper);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  transition: transform 1s ease;
+  padding: 10px;
+}
+
+.rsvp-envelope .letter strong {
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--rose);
+  font-size: 29px;
+  font-weight: 500;
+}
+
+.rsvp-envelope .seal {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -10%);
+  width: 43px;
+  height: 43px;
+  background: var(--gold);
+  border-radius: 50%;
+  color: white;
+  display: grid;
+  place-items: center;
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.rsvp-envelope.open::before {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+.rsvp-envelope.open .letter {
+  transform: translateY(-110px);
+  z-index: 6;
+}
+
+.rsvp-envelope.open .seal { opacity: 0; }
+
+.rsvp-card-area {
+  display: none;
+  max-width: 430px;
+  margin: 45px auto 15px;
+  perspective: 1200px;
+}
+
+.flip-card {
+  position: relative;
+  width: 100%;
+  min-height: 560px;
+  transform-style: preserve-3d;
+  transition: transform .8s ease;
+  cursor: pointer;
+}
+
+.flip-card.flipped { transform: rotateY(180deg); }
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  min-height: 560px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--paper);
+  border: 1px solid var(--gold);
+  padding: 30px 20px;
+  box-shadow: 0 15px 35px rgba(50,40,30,.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.card-front h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--rose);
+  font-size: 54px;
+  line-height: 1;
+  margin: 15px 0;
+}
+
+.card-back {
+  transform: rotateY(180deg);
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+
+.card-back h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--rose);
+  font-size: 38px;
+  margin: 0 0 8px;
+}
+
+.flip-hint {
+  margin-top: 20px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+/* RSVP CHECKLIST */
+
+.rsvp-list {
+  width: 100%;
+  text-align: left;
+  margin-top: 15px;
+}
+
+.member-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 8px;
+  border-bottom: 1px solid #e9dfd5;
+  font-size: 11px;
+}
+
+.member-option input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--rose);
+  flex-shrink: 0;
+}
+
+.rsvp-submit {
+  margin-top: 22px;
+  width: 100%;
+}
+
+.rsvp-message {
+  margin-top: 14px;
+  font-size: 11px;
+  color: var(--green);
+}
+
+.attending-count {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: left;
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* QR LINKS */
+
+.qr-links-section {
+  display: none;
+  width: 100%;
+  margin-top: 22px;
+  padding: 18px 12px;
+  background: #f8f3e9;
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.qr-links-section h3 {
+  color: var(--rose);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  margin: 0 0 5px;
+}
+
+.qr-link-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 5px;
+  border-top: 1px solid #e5d9ce;
+  text-align: left;
+}
+
+.qr-link-name {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.qr-link-button {
+  flex-shrink: 0;
+  display: inline-block;
+  padding: 7px 12px;
+  background: var(--rose);
+  color: white;
+  text-decoration: none;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.qr-links-note {
+  font-size: 9px;
+  color: var(--muted);
+  margin: 14px 0 0;
+}
+
+/* QR PAGE */
+
+#qrPage {
+  display: none;
+  min-height: 100svh;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+
+.qr-card {
+  background: var(--paper);
+  border: 1px solid var(--gold);
+  padding: 35px 24px;
+  max-width: 400px;
+  width: 100%;
+  margin: auto;
+}
+
+#qrCanvas {
+  display: flex;
+  justify-content: center;
+  margin: 25px auto;
+}
+
+/* CLOSING */
+
+.closing-section {
+  padding: 85px 20px;
+  text-align: center;
+  background:
+    linear-gradient(rgba(248,243,233,.45), rgba(248,243,233,.8)),
+    radial-gradient(ellipse at center top, #f4dfbd, #a6ad8e);
+}
+
+.closing-section h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 48px;
+  font-weight: 500;
+  color: var(--brown);
+  line-height: 1.05;
+}
+
+.closing-quote {
+  max-width: 320px;
+  margin: 20px auto;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 19px;
+  color: var(--green);
+}
+
+footer {
+  padding: 25px 15px;
+  text-align: center;
+  background: #e9dfd2;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+@media (min-width: 700px) {
+  .section { padding-top: 90px; padding-bottom: 90px; }
+}
+
+@media (max-width: 380px) {
+  .countdown-grid { gap: 5px; }
+  .countdown-number { font-size: 27px; }
+  .card-face { padding: 24px 15px; }
+}
+</style>
 </head>
 
 <body>
 
-  <div id="loading" class="loading">
-    Preparing your invitation...
+<div id="loading" class="loading">
+  Preparing your invitation...
+</div>
+
+<!-- BACKGROUND MUSIC -->
+<audio id="backgroundMusic" src="assets/background-music.mp3" loop preload="auto"></audio>
+
+<button id="musicButton" class="music-control" onclick="toggleMusic()" aria-label="Mute or unmute music">
+  ♫
+</button>
+
+<!-- INDIVIDUAL QR PAGE -->
+<section id="qrPage">
+  <div class="qr-card">
+    <div class="eyebrow">Naufal & Firza</div>
+    <h1 class="script-title">Your Wedding Pass</h1>
+    <p id="qrGuestName"></p>
+    <div id="qrCanvas"></div>
+    <p style="font-size:10px;color:#897b72">
+      Please show this QR code to our usher at the entrance.
+    </p>
+    <p id="qrStatus"></p>
   </div>
+</section>
 
-  <!-- QR PAGE -->
-  <section id="qrPage">
-    <div class="qr-card">
-      <div class="eyebrow">Naufal & Firza</div>
-      <h1 class="section-title">Your Wedding Pass</h1>
+<!-- OPENING -->
+<section id="intro" class="hidden">
+  <span class="meadow-flower flower-one">✿</span>
+  <span class="meadow-flower flower-two">✿</span>
+  <span class="meadow-flower flower-three">✿</span>
 
-      <p id="qrGuestName"></p>
+  <div class="opening-content">
+    <div class="small-title">Once Upon a Time</div>
 
-      <div id="qrCanvas"></div>
+    <h1>Naufal<br>& Firza</h1>
 
-      <p style="font-size:10px;color:#897b72">
-        Please show this QR code to our usher at the entrance.
-      </p>
+    <p class="tagline">A story written by love</p>
 
-      <p id="qrStatus"></p>
-    </div>
-  </section>
+    <div class="opening-date">19 NOVEMBER 2028</div>
 
-  <!-- INTRO -->
-  <section id="intro" class="page hidden">
-    <div class="intro-card">
-      <div class="eyebrow">The Wedding of</div>
+    <div class="envelope" id="openingEnvelope">
+      <div class="envelope-back"></div>
 
-      <h1>Naufal & Firza</h1>
-
-      <p>19 NOVEMBER 2028</p>
-
-      <div style="margin-top:35px">
-        <p>Dear</p>
-        <h2 id="introGuestName" style="font-size:30px;margin:0"></h2>
-        <p>We joyfully invite you to celebrate our special day.</p>
+      <div class="envelope-letter">
+        <span class="eyebrow">You Are Invited</span>
+        <strong>Naufal & Firza</strong>
+        <small>19 NOVEMBER 2028</small>
       </div>
 
-      <button class="primary-button" onclick="openInvitation()">
-        Open Invitation
-      </button>
+      <div class="envelope-front"></div>
+      <div class="envelope-flap"></div>
+      <div class="envelope-seal">N&F</div>
     </div>
-  </section>
 
-  <!-- MAIN INVITATION -->
-  <main id="invitation">
+    <button class="primary-button" id="openInvitationButton" onclick="openInvitation()">
+      Open Our Invitation
+    </button>
 
-    <section class="hero">
-      <div>
-        <div class="eyebrow">A Celebration of Love</div>
+    <p class="opening-instruction">A little story is waiting for you</p>
+  </div>
+</section>
 
-        <h1>Naufal<br>& Firza</h1>
+<!-- MAIN INVITATION -->
+<main id="invitation">
 
-        <p>Two hearts, one beautiful story.</p>
-
-        <div class="date">19 · 11 · 2028</div>
-
-        <div class="guest-name">
-          Together with their families,<br>
-          we invite
-          <strong id="heroGuestName"></strong>
-        </div>
-      </div>
-    </section>
-
-    <!-- STORY VIDEO -->
-    <section class="content-section">
+  <!-- STORY VIDEO -->
+  <section class="story-section" id="storySection">
+    <div class="section-inner">
       <div class="eyebrow">Our Story</div>
-      <h2 class="section-title">A Little Story of Us</h2>
+      <h2 class="script-title">A Little Story of Us</h2>
 
       <p class="story-note">
         Every love story has its own beginning.
         This is a little glimpse of ours.
       </p>
 
-      <div class="story-frame">
-        <iframe
-          src="https://drive.google.com/file/d/1Ha6OVpv4AqC8ajGiRq5X7lhmopEP1uq6/preview"
-          allow="autoplay; fullscreen"
-          allowfullscreen>
-        </iframe>
+      <div class="story-video-frame">
+        <video
+          id="storyVideo"
+          src="assets/story-video.mp4"
+          playsinline
+          muted
+          preload="auto"
+          controlslist="nodownload noplaybackrate"
+          disablepictureinpicture>
+        </video>
       </div>
-    </section>
 
-    <!-- EVENT DETAILS -->
-    <section class="content-section">
+      <p class="story-note" id="storyFallback" style="display:none">
+        Our story video could not be played. Please check back soon.
+      </p>
+    </div>
+  </section>
+
+  <!-- COUPLE ILLUSTRATION VIDEO -->
+  <section id="coupleFilmSection">
+    <div class="eyebrow">And So, Our Story Continues</div>
+    <h2 class="script-title">Together, Always</h2>
+
+    <div class="couple-film-frame">
+      <video
+        id="coupleFilm"
+        src="assets/couple-animation.mp4"
+        playsinline
+        muted
+        preload="auto"
+        controlslist="nodownload noplaybackrate"
+        disablepictureinpicture>
+      </video>
+    </div>
+
+    <p class="story-note">
+      Two hearts, one beautiful journey, and a lifetime to go.
+    </p>
+  </section>
+
+  <!-- COUNTDOWN -->
+  <section class="section countdown-section" id="countdownSection">
+    <div class="section-inner">
+      <div class="eyebrow">The Big Day Is Coming</div>
+      <h2 class="script-title">Counting Down to Forever</h2>
+
+      <p>19 November 2028</p>
+
+      <div class="countdown-grid">
+        <div class="countdown-item">
+          <div class="countdown-number" id="days">00</div>
+          <div class="countdown-label">Days</div>
+        </div>
+        <div class="countdown-item">
+          <div class="countdown-number" id="hours">00</div>
+          <div class="countdown-label">Hours</div>
+        </div>
+        <div class="countdown-item">
+          <div class="countdown-number" id="minutes">00</div>
+          <div class="countdown-label">Minutes</div>
+        </div>
+        <div class="countdown-item">
+          <div class="countdown-number" id="seconds">00</div>
+          <div class="countdown-label">Seconds</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COUPLE PROFILES -->
+  <section class="section" id="coupleSection">
+    <div class="section-inner">
+      <div class="eyebrow">The Bride & Groom</div>
+      <h2 class="script-title">The Couple</h2>
+
+      <div class="profile-card">
+        <div class="profile-image">
+          Groom Portrait
+        </div>
+        <div class="eyebrow">The Groom</div>
+        <h3 class="profile-name">Naufal</h3>
+        <p class="profile-parents">
+          Son of Mr. [Father's Name]<br>
+          & Mrs. [Mother's Name]
+        </p>
+      </div>
+
+      <div class="divider-flower">✿ ❀ ✿</div>
+
+      <div class="profile-card">
+        <div class="profile-image">
+          Bride Portrait
+        </div>
+        <div class="eyebrow">The Bride</div>
+        <h3 class="profile-name">Firza</h3>
+        <p class="profile-parents">
+          Daughter of Mr. [Father's Name]<br>
+          & Mrs. [Mother's Name]
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WEDDING DETAILS -->
+  <section class="section" id="eventSection">
+    <div class="section-inner">
       <div class="eyebrow">Save the Date</div>
-      <h2 class="section-title">The Wedding Day</h2>
+      <h2 class="script-title">The Wedding Day</h2>
 
       <p>
         With the blessings of our families,<br>
         we joyfully invite you to celebrate our wedding.
       </p>
 
-      <div class="event-grid">
-
-        <div class="event-card">
-          <div class="eyebrow">The Ceremony</div>
-          <h3>Akad Nikah</h3>
-
-          <div class="time">08.00 – 09.00 WIB</div>
-
-          <p style="font-family:'Cormorant Garamond';font-size:20px">
-            KUA Kecamatan Tebet
-          </p>
-
-          <p class="address">
-            Jl. Tebet Barat Dalam Raya No. 6B,
-            Tebet Barat, Jakarta Selatan 12810.
-          </p>
-
-          <a
-            href="https://www.google.com/maps/search/?api=1&query=KUA+Kecamatan+Tebet+Jakarta"
-            target="_blank"
-            rel="noopener">
-            View Location
-          </a>
-        </div>
-
-        <div class="event-card">
-          <div class="eyebrow">The Celebration</div>
-          <h3>Reception</h3>
-
-          <div class="time">10.00 – 13.00 WIB</div>
-
-          <p style="font-family:'Cormorant Garamond';font-size:20px">
-            Hachi Grill Gatot Subroto
-          </p>
-
-          <p class="address">
-            Jl. Gatot Subroto No. 177A Kav. 64,
-            Menteng Dalam, Jakarta Selatan 12870.
-          </p>
-
-          <a
-            href="https://www.google.com/maps/search/?api=1&query=Hachi+Grill+Gatot+Subroto"
-            target="_blank"
-            rel="noopener">
-            View Location
-          </a>
-        </div>
-
+      <div class="event-card">
+        <div class="eyebrow">The Ceremony</div>
+        <h3>Akad Nikah</h3>
+        <div class="event-time">08.00 – 09.00 WIB</div>
+        <div class="event-venue">KUA Kecamatan Tebet</div>
+        <p class="event-address">
+          Jl. Tebet Barat Dalam Raya No. 6B,
+          Tebet Barat, Jakarta Selatan 12810.
+        </p>
+        <a class="map-link"
+          href="https://www.google.com/maps/search/?api=1&query=KUA+Kecamatan+Tebet+Jakarta"
+          target="_blank" rel="noopener">
+          View Location ↗
+        </a>
       </div>
 
-      <p class="eyebrow">Sunday · 19 November 2028</p>
-    </section>
+      <div class="event-card">
+        <div class="eyebrow">The Celebration</div>
+        <h3>Wedding Reception</h3>
+        <div class="event-time">10.00 – 13.00 WIB</div>
+        <div class="event-venue">Hachi Grill Gatot Subroto</div>
+        <p class="event-address">
+          Jl. Gatot Subroto No. 177A Kav. 64,
+          Menteng Dalam, Jakarta Selatan 12870.
+        </p>
+        <a class="map-link"
+          href="https://www.google.com/maps/search/?api=1&query=Hachi+Grill+Gatot+Subroto"
+          target="_blank" rel="noopener">
+          View Location ↗
+        </a>
+      </div>
 
-    <!-- RSVP ENVELOPE -->
-    <section class="envelope-section">
+      <div class="eyebrow">Sunday · 19 November 2028</div>
+
+      <div class="dress-code">
+        <div class="eyebrow">What to Wear</div>
+        <h3>Dress Code</h3>
+        <p style="font-size:10px;color:#897b72">
+          Dress code details will be announced soon.
+        </p>
+        <div class="color-dots">
+          <span class="color-dot" style="background:#e8ddc9"></span>
+          <span class="color-dot" style="background:#aab29a"></span>
+          <span class="color-dot" style="background:#c79c91"></span>
+          <span class="color-dot" style="background:#b99a68"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RSVP -->
+  <section class="section rsvp-section" id="rsvpSection">
+    <div class="section-inner">
       <div class="eyebrow">Kindly Respond</div>
-      <h2 class="section-title">Your Presence Means a Lot</h2>
+      <h2 class="script-title">Your Presence Means a Lot</h2>
 
       <p>
         Please open your invitation<br>
         and confirm your attendance.
       </p>
 
-      <div class="envelope" id="envelope" onclick="openEnvelope()">
+      <div class="rsvp-envelope" id="rsvpEnvelope" onclick="openRsvpEnvelope()">
         <div class="letter">
           <span class="eyebrow">You Are Invited</span>
           <strong>Naufal & Firza</strong>
           <small>19 November 2028</small>
         </div>
-
         <div class="seal">N&F</div>
       </div>
 
-      <button class="secondary-button" id="envelopeButton"
-        onclick="openEnvelope()">
+      <button class="secondary-button" id="rsvpEnvelopeButton" onclick="openRsvpEnvelope()">
         Open Your Invitation
       </button>
 
-      <!-- FLIP CARD -->
-      <div class="card-area" id="cardArea">
-
+      <div class="rsvp-card-area" id="rsvpCardArea">
         <div class="flip-card" id="flipCard" onclick="flipCard()">
 
-          <!-- FRONT -->
           <div class="card-face card-front">
             <div class="eyebrow">The Wedding Invitation</div>
-
             <h2>Naufal<br>& Firza</h2>
-
             <p>
               Request the pleasure of your company<br>
               on their wedding celebration.
             </p>
-
-            <div style="font-family:'Cormorant Garamond';font-size:23px;margin-top:20px">
+            <div style="font-family:'Cormorant Garamond';font-size:22px;margin-top:20px">
               19 November 2028
             </div>
-
             <p class="flip-hint">TAP TO TURN THE CARD</p>
           </div>
 
-          <!-- BACK -->
           <div class="card-face card-back" onclick="event.stopPropagation()">
-
             <div class="eyebrow">Kindly Confirm Your Attendance</div>
-
             <h2>RSVP</h2>
 
             <p style="font-size:10px;color:#897b72">
@@ -795,506 +1167,651 @@
 
             <div id="attendingCount" class="attending-count"></div>
 
-            <button
-              id="submitButton"
-              class="primary-button rsvp-submit"
-              onclick="submitRSVP()">
+            <button id="submitButton" class="primary-button rsvp-submit" onclick="submitRSVP()">
               Submit RSVP
             </button>
 
             <div id="rsvpMessage" class="rsvp-message"></div>
 
-            <!-- QR LINKS -->
             <div id="qrLinksSection" class="qr-links-section">
               <h3>Your Wedding Pass</h3>
-
-              <p class="qr-links-intro">
+              <p style="font-size:10px;color:#897b72">
                 Each attending member has an individual QR code.
                 Open the link to view and save the QR.
               </p>
-
               <div id="qrLinksList"></div>
-
               <p class="qr-links-note">
-                Please keep each QR code ready and show it to the usher
-                at the entrance.
+                Please keep each QR code ready and show it to the usher.
               </p>
             </div>
 
             <p class="flip-hint">
               RSVP cannot be changed after submission.
             </p>
-
           </div>
         </div>
 
-        <button
-          class="secondary-button"
-          style="margin-top:22px"
-          onclick="flipCard()">
+        <button class="secondary-button" style="margin-top:20px" onclick="flipCard()">
           Turn Card
         </button>
-
       </div>
-    </section>
 
-    <footer>
-      <div class="eyebrow">With Love</div>
-
-      <h2 class="section-title">Naufal & Firza</h2>
-
-      <p>Thank you for being part of our story.</p>
-
-      <p>19 · 11 · 2028</p>
-
-      <p style="margin-top:25px">
-        Made with love.
+      <p style="font-size:10px;color:#897b72;margin-top:25px">
+        Please complete your RSVP before attending.
+        If you experience any difficulties, please contact our admin.
       </p>
-    </footer>
+    </div>
+  </section>
 
-  </main>
+  <!-- GIFT REGISTRY PLACEHOLDER -->
+  <section class="section" id="giftSection">
+    <div class="section-inner">
+      <div class="eyebrow">A Thoughtful Gesture</div>
+      <h2 class="script-title">Wedding Gift Registry</h2>
+      <p style="font-size:11px;color:#897b72">
+        Your presence is already a wonderful gift.
+        Our gift registry will be available soon.
+      </p>
+    </div>
+  </section>
 
-  <script>
-    /************************************************
-     * URL PARAMETERS & GLOBAL VARIABLES
-     ************************************************/
+  <!-- CLOSING -->
+  <section class="closing-section" id="closingSection">
+    <div class="eyebrow">With Love</div>
+    <h2>And So, Our Story<br>Continues</h2>
 
-    const urlParams = new URLSearchParams(window.location.search);
+    <p class="closing-quote">
+      “And they lived, loved, and grew together —
+      from this day forward.”
+    </p>
 
-    const INVITATION_TOKEN = urlParams.get('invite');
-    const QR_TOKEN = urlParams.get('qr');
+    <div class="divider-flower">✿ ❀ ✿</div>
 
-    let invitationData = null;
-    let envelopeOpened = false;
-    let cardFlipped = false;
-    let submitting = false;
+    <p>
+      Thank you for being part of our story
+      and for celebrating this special day with us.
+    </p>
 
-    /************************************************
-     * INITIALIZE
-     ************************************************/
+    <h2 style="font-size:43px;margin:25px 0 5px">
+      Naufal & Firza
+    </h2>
 
-    window.addEventListener('load', function() {
-      if (QR_TOKEN) {
-        loadQrPage();
-        return;
-      }
+    <div class="eyebrow">19 November 2028</div>
+  </section>
 
-      if (!INVITATION_TOKEN) {
-        showError('Invitation link is invalid.');
-        return;
-      }
+  <footer>
+    MADE WITH LOVE · NAUFAL & FIRZA
+  </footer>
 
-      loadInvitation();
+</main>
+
+<script>
+/************************************************
+ * URL PARAMETERS & GLOBAL VARIABLES
+ ************************************************/
+
+const urlParams = new URLSearchParams(window.location.search);
+const INVITATION_TOKEN = urlParams.get('invite');
+const QR_TOKEN = urlParams.get('qr');
+
+let invitationData = null;
+let submitting = false;
+let rsvpEnvelopeOpened = false;
+let cardFlipped = false;
+let musicPlaying = false;
+let storyStarted = false;
+
+/************************************************
+ * INITIALIZE
+ ************************************************/
+
+window.addEventListener('load', function() {
+  if (QR_TOKEN) {
+    loadQrPage();
+    return;
+  }
+
+  if (!INVITATION_TOKEN) {
+    showError('Invitation link is invalid.');
+    return;
+  }
+
+  loadInvitation();
+});
+
+function hideLoading() {
+  document.getElementById('loading').classList.add('hidden');
+}
+
+function showError(message) {
+  const loading = document.getElementById('loading');
+  loading.classList.remove('hidden');
+  loading.textContent = message;
+}
+
+/************************************************
+ * LOAD INVITATION
+ ************************************************/
+
+async function loadInvitation() {
+  try {
+    if (typeof supabaseClient === 'undefined') {
+      throw new Error('Supabase configuration was not loaded.');
+    }
+
+    const { data, error } = await supabaseClient.rpc(
+      'get_invitation_data',
+      { p_token: INVITATION_TOKEN }
+    );
+
+    if (error) throw error;
+
+    if (!data || !data.invitationId) {
+      showError('Invitation not found or link is invalid.');
+      return;
+    }
+
+    invitationData = data;
+    hideLoading();
+
+    document.getElementById('intro').classList.remove('hidden');
+
+    renderRSVP();
+
+  } catch (error) {
+    console.error('Load invitation error:', error);
+    showError('Failed to load invitation. Please check your internet connection.');
+  }
+}
+
+/************************************************
+ * OPEN INVITATION & START MUSIC
+ ************************************************/
+
+async function openInvitation() {
+  const button = document.getElementById('openInvitationButton');
+  const envelope = document.getElementById('openingEnvelope');
+
+  button.disabled = true;
+  button.textContent = 'Opening...';
+  envelope.classList.add('open');
+
+  // Start website background music from the user's click.
+  startMusic();
+
+  // Allow the envelope animation to finish.
+  await new Promise(resolve => setTimeout(resolve, 1100));
+
+  document.getElementById('intro').style.display = 'none';
+
+  const invitation = document.getElementById('invitation');
+  invitation.style.display = 'block';
+
+  document.getElementById('musicButton').style.display = 'flex';
+
+  window.scrollTo({ top: 0, behavior: 'instant' });
+
+  startStoryVideo();
+}
+
+/************************************************
+ * BACKGROUND MUSIC
+ ************************************************/
+
+async function startMusic() {
+  const music = document.getElementById('backgroundMusic');
+
+  try {
+    music.volume = 0.45;
+    await music.play();
+    musicPlaying = true;
+    updateMusicButton();
+  } catch (error) {
+    console.warn('Music autoplay was blocked:', error);
+    musicPlaying = false;
+    updateMusicButton();
+  }
+}
+
+function toggleMusic() {
+  const music = document.getElementById('backgroundMusic');
+
+  if (music.paused) {
+    music.play().then(() => {
+      musicPlaying = true;
+      updateMusicButton();
+    }).catch(error => {
+      console.error('Unable to play music:', error);
+    });
+  } else {
+    music.pause();
+    musicPlaying = false;
+    updateMusicButton();
+  }
+}
+
+function updateMusicButton() {
+  document.getElementById('musicButton').textContent =
+    musicPlaying ? '♫' : '♪';
+}
+
+/************************************************
+ * STORY VIDEO -> COUPLE FILM
+ ************************************************/
+
+function startStoryVideo() {
+  if (storyStarted) return;
+  storyStarted = true;
+
+  const storyVideo = document.getElementById('storyVideo');
+
+  storyVideo.play().catch(error => {
+    console.error('Story video could not autoplay:', error);
+    document.getElementById('storyFallback').style.display = 'block';
+    showCoupleFilm();
+  });
+}
+
+document.getElementById('storyVideo').addEventListener('ended', function() {
+  showCoupleFilm();
+});
+
+document.getElementById('storyVideo').addEventListener('error', function() {
+  document.getElementById('storyFallback').style.display = 'block';
+  showCoupleFilm();
+});
+
+function showCoupleFilm() {
+  const filmSection = document.getElementById('coupleFilmSection');
+  const film = document.getElementById('coupleFilm');
+
+  filmSection.style.display = 'block';
+
+  filmSection.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
+
+  film.play().catch(error => {
+    console.error('Couple animation could not autoplay:', error);
+    finishCoupleFilm();
+  });
+}
+
+document.getElementById('coupleFilm').addEventListener('ended', finishCoupleFilm);
+
+document.getElementById('coupleFilm').addEventListener('error', function() {
+  finishCoupleFilm();
+});
+
+function finishCoupleFilm() {
+  document.getElementById('countdownSection').scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+}
+
+/************************************************
+ * COUNTDOWN
+ ************************************************/
+
+function updateCountdown() {
+  const weddingDate = new Date('2028-11-19T08:00:00+07:00');
+  const now = new Date();
+  const distance = weddingDate.getTime() - now.getTime();
+
+  if (distance <= 0) {
+    document.getElementById('days').textContent = '00';
+    document.getElementById('hours').textContent = '00';
+    document.getElementById('minutes').textContent = '00';
+    document.getElementById('seconds').textContent = '00';
+    return;
+  }
+
+  const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((distance / (1000 * 60 * 60)) % 24);
+  const minutes = Math.floor((distance / (1000 * 60)) % 60);
+  const seconds = Math.floor((distance / 1000) % 60);
+
+  document.getElementById('days').textContent = String(days).padStart(2, '0');
+  document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+  document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+  document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+/************************************************
+ * RSVP ENVELOPE
+ ************************************************/
+
+function openRsvpEnvelope() {
+  if (rsvpEnvelopeOpened) return;
+
+  rsvpEnvelopeOpened = true;
+
+  document.getElementById('rsvpEnvelope').classList.add('open');
+  document.getElementById('rsvpEnvelopeButton').style.display = 'none';
+
+  setTimeout(function() {
+    document.getElementById('rsvpCardArea').style.display = 'block';
+
+    document.getElementById('rsvpCardArea').scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+  }, 900);
+}
+
+/************************************************
+ * RSVP FLIP CARD
+ ************************************************/
+
+function flipCard() {
+  if (!rsvpEnvelopeOpened) return;
+
+  cardFlipped = !cardFlipped;
+
+  document.getElementById('flipCard')
+    .classList.toggle('flipped', cardFlipped);
+}
+
+/************************************************
+ * RSVP CHECKLIST
+ ************************************************/
+
+function renderRSVP() {
+  const list = document.getElementById('rsvpList');
+  list.innerHTML = '';
+
+  const alreadySubmitted = invitationData.rsvpStatus === 'Sudah RSVP';
+  const members = invitationData.members || [];
+
+  if (members.length === 0) {
+    list.textContent = 'No invited members have been added yet.';
+  } else {
+    members.forEach(function(member) {
+      const label = document.createElement('label');
+      label.className = 'member-option';
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.value = member.memberId;
+      checkbox.checked = member.attendance === 'Hadir';
+      checkbox.disabled = alreadySubmitted;
+      checkbox.addEventListener('change', updateCount);
+
+      const name = document.createElement('span');
+      name.textContent = member.name;
+
+      label.appendChild(checkbox);
+      label.appendChild(name);
+      list.appendChild(label);
+    });
+  }
+
+  const button = document.getElementById('submitButton');
+
+  if (alreadySubmitted) {
+    button.disabled = true;
+    button.textContent = 'RSVP Already Submitted';
+
+    document.getElementById('rsvpMessage').textContent =
+      'Your response has already been recorded. Thank you!';
+
+    document.getElementById('attendingCount').textContent =
+      (Number(invitationData.pax) || countAttendingMembers(members)) +
+      ' member(s) attending.';
+
+    loadInvitationQrLinks();
+
+  } else {
+    button.disabled = members.length === 0;
+    button.textContent = 'Submit RSVP';
+
+    document.getElementById('qrLinksSection').style.display = 'none';
+    updateCount();
+  }
+}
+
+function countAttendingMembers(members) {
+  return members.filter(function(member) {
+    return member.attendance === 'Hadir';
+  }).length;
+}
+
+function updateCount() {
+  const checkboxes = document.querySelectorAll(
+    '#rsvpList input[type="checkbox"]'
+  );
+
+  let count = 0;
+
+  checkboxes.forEach(function(checkbox) {
+    if (checkbox.checked) count++;
+  });
+
+  document.getElementById('attendingCount').textContent =
+    count + ' member(s) attending.';
+}
+
+/************************************************
+ * LOAD QR LINKS
+ ************************************************/
+
+async function loadInvitationQrLinks() {
+  const section = document.getElementById('qrLinksSection');
+  const list = document.getElementById('qrLinksList');
+
+  list.textContent = 'Loading your QR codes...';
+  section.style.display = 'block';
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      'get_invitation_qr_links',
+      { p_token: INVITATION_TOKEN }
+    );
+
+    if (error) throw error;
+
+    list.innerHTML = '';
+
+    if (!data || data.length === 0) {
+      list.textContent = 'No attending members or QR codes are available.';
+      return;
+    }
+
+    data.forEach(function(item) {
+      const row = document.createElement('div');
+      row.className = 'qr-link-item';
+
+      const name = document.createElement('span');
+      name.className = 'qr-link-name';
+      name.textContent = item.name;
+
+      const qrUrl = new URL(window.location.href);
+      qrUrl.search = '';
+      qrUrl.hash = '';
+      qrUrl.searchParams.set('qr', item.qrToken);
+
+      const link = document.createElement('a');
+      link.className = 'qr-link-button';
+      link.href = qrUrl.toString();
+      link.textContent = 'Open QR';
+
+      row.appendChild(name);
+      row.appendChild(link);
+      list.appendChild(row);
     });
 
-    function hideLoading() {
-      document.getElementById('loading').classList.add('hidden');
-    }
+  } catch (error) {
+    console.error('Load QR links error:', error);
+    list.textContent = 'Unable to load QR codes. Please refresh the page.';
+  }
+}
 
-    function showError(message) {
-      const loading = document.getElementById('loading');
-      loading.classList.remove('hidden');
-      loading.textContent = message;
-    }
+/************************************************
+ * SUBMIT RSVP
+ ************************************************/
 
-    /************************************************
-     * LOAD INVITATION FROM SUPABASE
-     ************************************************/
+async function submitRSVP() {
+  if (submitting) return;
 
-    async function loadInvitation() {
-      try {
-        const { data, error } = await supabaseClient.rpc(
-          'get_invitation_data',
-          { p_token: INVITATION_TOKEN }
-        );
+  const checkboxes = document.querySelectorAll(
+    '#rsvpList input[type="checkbox"]'
+  );
 
-        if (error) throw error;
+  const selectedIds = [];
 
-        if (!data || !data.invitationId) {
-          showError('Invitation not found or link is invalid.');
-          return;
-        }
+  checkboxes.forEach(function(checkbox) {
+    if (checkbox.checked) selectedIds.push(checkbox.value);
+  });
 
-        invitationData = data;
+  const confirmed = confirm(
+    'Submit RSVP for ' + selectedIds.length +
+    ' attending member(s)?\n\nYou cannot change your response afterward.'
+  );
 
-        hideLoading();
+  if (!confirmed) return;
 
-        const guestName = data.guestName || 'Dear Guest';
+  submitting = true;
 
-        document.getElementById('introGuestName').textContent = guestName;
-        document.getElementById('heroGuestName').textContent = guestName;
+  const button = document.getElementById('submitButton');
+  const message = document.getElementById('rsvpMessage');
 
-        document.getElementById('intro').classList.remove('hidden');
+  button.disabled = true;
+  button.textContent = 'Submitting...';
+  message.textContent = '';
 
-        renderRSVP();
+  let rsvpSaved = false;
 
-      } catch (error) {
-        console.error('Load invitation error:', error);
-        showError('Failed to load invitation. Please check your internet connection.');
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      'submit_rsvp',
+      {
+        p_token: INVITATION_TOKEN,
+        p_selected_ids: selectedIds
       }
-    }
+    );
 
-    /************************************************
-     * OPEN INVITATION
-     ************************************************/
+    if (error) throw error;
 
-    function openInvitation() {
-      document.getElementById('intro').style.display = 'none';
-      document.getElementById('invitation').style.display = 'block';
-
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-      });
-    }
-
-    /************************************************
-     * ENVELOPE ANIMATION
-     ************************************************/
-
-    function openEnvelope() {
-      if (envelopeOpened) return;
-
-      envelopeOpened = true;
-
-      document.getElementById('envelope').classList.add('open');
-      document.getElementById('envelopeButton').style.display = 'none';
-
-      setTimeout(function() {
-        document.getElementById('cardArea').style.display = 'block';
-
-        document.getElementById('cardArea').scrollIntoView({
-          behavior: 'smooth',
-          block: 'center'
-        });
-      }, 900);
-    }
-
-    /************************************************
-     * FLIP CARD
-     ************************************************/
-
-    function flipCard() {
-      if (!envelopeOpened) return;
-
-      cardFlipped = !cardFlipped;
-
-      document.getElementById('flipCard')
-        .classList.toggle('flipped', cardFlipped);
-    }
-
-    /************************************************
-     * RSVP CHECKLIST
-     ************************************************/
-
-    function renderRSVP() {
-      const list = document.getElementById('rsvpList');
-
-      list.innerHTML = '';
-
-      const alreadySubmitted =
-        invitationData.rsvpStatus === 'Sudah RSVP';
-
-      const members = invitationData.members || [];
-
-      if (members.length === 0) {
-        list.textContent = 'No invited members have been added yet.';
-      } else {
-        members.forEach(function(member) {
-          const label = document.createElement('label');
-          label.className = 'member-option';
-
-          const checkbox = document.createElement('input');
-          checkbox.type = 'checkbox';
-          checkbox.value = member.memberId;
-          checkbox.checked = member.attendance === 'Hadir';
-          checkbox.disabled = alreadySubmitted;
-          checkbox.addEventListener('change', updateCount);
-
-          const name = document.createElement('span');
-          name.textContent = member.name;
-
-          label.appendChild(checkbox);
-          label.appendChild(name);
-
-          list.appendChild(label);
-        });
-      }
-
-      const button = document.getElementById('submitButton');
-
-      if (alreadySubmitted) {
-        button.disabled = true;
-        button.textContent = 'RSVP Already Submitted';
-
-        document.getElementById('rsvpMessage').textContent =
-          'Your response has already been recorded. Thank you!';
-
-        document.getElementById('attendingCount').textContent =
-          (Number(invitationData.pax) || countAttendingMembers(members)) +
-          ' member(s) attending.';
-
-        loadInvitationQrLinks();
-
-      } else {
-        button.disabled = members.length === 0;
-        button.textContent = 'Submit RSVP';
-
-        document.getElementById('qrLinksSection').style.display = 'none';
-
-        updateCount();
-      }
-    }
-
-    function countAttendingMembers(members) {
-      return members.filter(function(member) {
-        return member.attendance === 'Hadir';
-      }).length;
-    }
-
-    function updateCount() {
-      const checkboxes = document.querySelectorAll(
-        '#rsvpList input[type="checkbox"]'
+    if (!data || !data.success) {
+      throw new Error(
+        data && data.message
+          ? data.message
+          : 'Unable to submit RSVP. Please try again.'
       );
-
-      let count = 0;
-
-      checkboxes.forEach(function(checkbox) {
-        if (checkbox.checked) count++;
-      });
-
-      document.getElementById('attendingCount').textContent =
-        count + ' member(s) attending.';
     }
 
-    /************************************************
-     * LOAD INDIVIDUAL QR LINKS FROM SUPABASE
-     ************************************************/
+    rsvpSaved = true;
 
-    async function loadInvitationQrLinks() {
-      const section = document.getElementById('qrLinksSection');
-      const list = document.getElementById('qrLinksList');
+    message.textContent =
+      'Thank you! Your RSVP has been recorded. ' +
+      data.pax + ' member(s) will attend.';
 
-      list.textContent = 'Loading your QR codes...';
-      section.style.display = 'block';
+    button.textContent = 'RSVP Submitted';
 
-      try {
-        const { data, error } = await supabaseClient.rpc(
-          'get_invitation_qr_links',
-          { p_token: INVITATION_TOKEN }
-        );
+    document.querySelectorAll(
+      '#rsvpList input[type="checkbox"]'
+    ).forEach(function(checkbox) {
+      checkbox.disabled = true;
+    });
 
-        if (error) throw error;
+    document.getElementById('attendingCount').textContent =
+      data.pax + ' member(s) attending.';
 
-        list.innerHTML = '';
+    // Refresh QR links independently after RSVP is saved.
+    invitationData.rsvpStatus = 'Sudah RSVP';
+    await loadInvitationQrLinks();
 
-        if (!data || data.length === 0) {
-          list.textContent =
-            'No attending members or QR codes are available.';
-          return;
-        }
+  } catch (error) {
+    console.error('Submit RSVP error:', error);
 
-        data.forEach(function(item) {
-          const row = document.createElement('div');
-          row.className = 'qr-link-item';
-
-          const name = document.createElement('span');
-          name.className = 'qr-link-name';
-          name.textContent = item.name;
-
-          const qrUrl = new URL(window.location.href);
-          qrUrl.search = '';
-          qrUrl.hash = '';
-          qrUrl.searchParams.set('qr', item.qrToken);
-
-          const link = document.createElement('a');
-          link.className = 'qr-link-button';
-          link.href = qrUrl.toString();
-          link.textContent = 'Open QR';
-
-          row.appendChild(name);
-          row.appendChild(link);
-
-          list.appendChild(row);
-        });
-
-      } catch (error) {
-        console.error('Load QR links error:', error);
-        list.textContent =
-          'Unable to load QR codes. Please refresh the page.';
-      }
-    }
-
-    /************************************************
-     * SUBMIT RSVP TO SUPABASE
-     ************************************************/
-
-    async function submitRSVP() {
-      if (submitting) return;
-
-      const checkboxes = document.querySelectorAll(
-        '#rsvpList input[type="checkbox"]'
-      );
-
-      const selectedIds = [];
-
-      checkboxes.forEach(function(checkbox) {
-        if (checkbox.checked) {
-          selectedIds.push(checkbox.value);
-        }
-      });
-
-      const confirmed = confirm(
-        'Submit RSVP for ' + selectedIds.length +
-        ' attending member(s)?\n\nYou cannot change your response afterward.'
-      );
-
-      if (!confirmed) return;
-
-      submitting = true;
-
-      const button = document.getElementById('submitButton');
-      const message = document.getElementById('rsvpMessage');
-
+    if (rsvpSaved) {
+      message.textContent =
+        'Your RSVP is saved, but QR links could not be loaded. Please refresh the page.';
+      button.textContent = 'RSVP Submitted';
       button.disabled = true;
-      button.textContent = 'Submitting...';
-      message.textContent = '';
-
-      try {
-        const { data, error } = await supabaseClient.rpc(
-          'submit_rsvp',
-          {
-            p_token: INVITATION_TOKEN,
-            p_selected_ids: selectedIds
-          }
-        );
-
-        if (error) throw error;
-
-        if (!data || !data.success) {
-          throw new Error(
-            data && data.message
-              ? data.message
-              : 'Unable to submit RSVP. Please try again.'
-          );
-        }
-
-        message.textContent =
-          'Thank you! Your RSVP has been recorded. ' +
-          data.pax + ' member(s) will attend.';
-
-        button.textContent = 'RSVP Submitted';
-
-        document.querySelectorAll(
-          '#rsvpList input[type="checkbox"]'
-        ).forEach(function(checkbox) {
-          checkbox.disabled = true;
-        });
-
-        document.getElementById('attendingCount').textContent =
-          data.pax + ' member(s) attending.';
-
-        // Refresh invitation data from Supabase.
-        const { data: refreshedData, error: refreshError } =
-          await supabaseClient.rpc(
-            'get_invitation_data',
-            { p_token: INVITATION_TOKEN }
-          );
-
-        if (refreshError) throw refreshError;
-
-        if (refreshedData) {
-          invitationData = refreshedData;
-          renderRSVP();
-        } else {
-          await loadInvitationQrLinks();
-        }
-
-      } catch (error) {
-        console.error('Submit RSVP error:', error);
-
-        message.textContent =
-          error.message || 'An error occurred. Please try again.';
-
-        button.disabled = false;
-        button.textContent = 'Submit RSVP';
-
-      } finally {
-        submitting = false;
-      }
+    } else {
+      message.textContent =
+        error.message || 'An error occurred. Please try again.';
+      button.disabled = false;
+      button.textContent = 'Submit RSVP';
     }
 
-    /************************************************
-     * INDIVIDUAL QR PAGE
-     ************************************************/
+  } finally {
+    submitting = false;
+  }
+}
 
-    async function loadQrPage() {
-      try {
-        const { data, error } = await supabaseClient.rpc(
-          'get_qr_member',
-          { p_token: QR_TOKEN }
-        );
+/************************************************
+ * INDIVIDUAL QR PAGE
+ ************************************************/
 
-        if (error) throw error;
-
-        if (!data || !data.memberId) {
-          showError('QR code not found or not eligible for attendance.');
-          return;
-        }
-
-        if (data.attendance !== 'Hadir') {
-          showError('This guest is not registered as attending.');
-          return;
-        }
-
-        hideLoading();
-
-        document.getElementById('intro').style.display = 'none';
-        document.getElementById('invitation').style.display = 'none';
-
-        const page = document.getElementById('qrPage');
-        page.style.display = 'flex';
-
-        document.getElementById('qrGuestName').textContent =
-          data.name || 'Wedding Guest';
-
-        const status = document.getElementById('qrStatus');
-
-        if (data.checkInStatus === 'Checked-in') {
-          status.textContent = 'This QR has already been checked in.';
-        } else {
-          status.textContent = 'Status: Not checked in';
-        }
-
-        // QR contains the scanner page URL.
-        const checkinUrl = new URL(
-          'scanner.html',
-          window.location.href
-        );
-
-        checkinUrl.search = '';
-        checkinUrl.hash = '';
-        checkinUrl.searchParams.set('checkin', QR_TOKEN);
-
-        const qrContainer = document.getElementById('qrCanvas');
-        qrContainer.innerHTML = '';
-
-        new QRCode(qrContainer, {
-          text: checkinUrl.toString(),
-          width: 230,
-          height: 230,
-          colorDark: '#50413d',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.H
-        });
-
-      } catch (error) {
-        console.error('Load QR page error:', error);
-        showError('Unable to load QR code. Please try again.');
-      }
+async function loadQrPage() {
+  try {
+    if (typeof supabaseClient === 'undefined') {
+      throw new Error('Supabase configuration was not loaded.');
     }
 
-  </script>
+    const { data, error } = await supabaseClient.rpc(
+      'get_qr_member',
+      { p_token: QR_TOKEN }
+    );
+
+    if (error) throw error;
+
+    if (!data || !data.memberId) {
+      showError('QR code not found or not eligible for attendance.');
+      return;
+    }
+
+    if (data.attendance !== 'Hadir') {
+      showError('This guest is not registered as attending.');
+      return;
+    }
+
+    hideLoading();
+
+    const page = document.getElementById('qrPage');
+    page.style.display = 'flex';
+
+    document.getElementById('qrGuestName').textContent =
+      data.name || 'Wedding Guest';
+
+    const status = document.getElementById('qrStatus');
+
+    if (data.checkInStatus === 'Checked-in') {
+      status.textContent = 'This QR has already been checked in.';
+    } else {
+      status.textContent = 'Status: Not checked in';
+    }
+
+    const checkinUrl = new URL('scanner.html', window.location.href);
+    checkinUrl.search = '';
+    checkinUrl.hash = '';
+    checkinUrl.searchParams.set('checkin', QR_TOKEN);
+
+    const qrContainer = document.getElementById('qrCanvas');
+    qrContainer.innerHTML = '';
+
+    new QRCode(qrContainer, {
+      text: checkinUrl.toString(),
+      width: 230,
+      height: 230,
+      colorDark: '#59483e',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.H
+    });
+
+  } catch (error) {
+    console.error('Load QR page error:', error);
+    showError('Unable to load QR code. Please try again.');
+  }
+}
+</script>
 
 </body>
 </html>
