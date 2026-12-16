@@ -152,6 +152,16 @@ body.invitation-open {
   background:var(--cream);
 }
 
+/* FULL SCREEN VIDEO INTRO SPACE */
+
+.video-intro-space {
+  width:100%;
+  height:100svh;
+  min-height:100svh;
+  background:transparent;
+  pointer-events:none;
+}
+
 /* OPENING */
 
 #intro {
@@ -819,6 +829,9 @@ footer {
     disablepictureinpicture
     controlslist="nodownload noplaybackrate">
   </video>
+
+  <!-- FULL SCREEN VIDEO INTRO SPACE -->
+  <div class="video-intro-space" aria-hidden="true"></div>
 
   <!-- COUNTDOWN -->
   <section class="section countdown-section" id="countdownSection">
