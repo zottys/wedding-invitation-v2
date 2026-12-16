@@ -30,7 +30,6 @@
 }
 
 * { box-sizing: border-box; }
-
 html { scroll-behavior: smooth; }
 
 body {
@@ -104,9 +103,7 @@ a { color: inherit; }
   transition: .25s;
 }
 
-.primary-button:hover {
-  background: var(--green);
-}
+.primary-button:hover { background: var(--green); }
 
 .primary-button:disabled {
   opacity: .5;
@@ -371,7 +368,7 @@ a { color: inherit; }
   font-size: 11px;
 }
 
-/* COUPLE ANIMATION */
+/* COUPLE ILLUSTRATION PLACEHOLDER */
 
 #coupleFilmSection {
   display: none;
@@ -384,15 +381,128 @@ a { color: inherit; }
 .couple-film-frame {
   max-width: 440px;
   margin: 0 auto;
+  padding: 18px;
   background: #e9dfd2;
   box-shadow: 0 12px 35px rgba(70,50,35,.12);
 }
 
-.couple-film-frame video {
-  display: block;
-  width: 100%;
-  max-height: 70vh;
-  object-fit: cover;
+.couple-illustration {
+  position: relative;
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 28%, #fff8e9 0%, transparent 55%),
+    linear-gradient(180deg, #e9d8bf 0%, #c5c7a9 65%, #89947d 100%);
+}
+
+.illustration-arch {
+  position: absolute;
+  width: 75%;
+  height: 85%;
+  bottom: -8%;
+  border: 2px solid rgba(255,253,247,.8);
+  border-radius: 50% 50% 0 0;
+  background: rgba(255,253,247,.16);
+}
+
+.illustration-sun {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  top: 13%;
+  right: 16%;
+  border-radius: 50%;
+  background: rgba(255,245,216,.85);
+  box-shadow: 0 0 45px rgba(255,245,216,.5);
+}
+
+.illustration-flower {
+  position: absolute;
+  color: rgba(255,253,247,.9);
+  font-size: 28px;
+}
+
+.illustration-flower.one { top: 18%; left: 13%; }
+.illustration-flower.two { top: 39%; right: 12%; font-size: 20px; }
+.illustration-flower.three { bottom: 17%; left: 12%; font-size: 22px; }
+
+.illustration-couple {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0;
+  margin-top: 55px;
+}
+
+.illustration-person {
+  position: relative;
+  width: 112px;
+  height: 215px;
+}
+
+.illustration-person .head {
+  position: absolute;
+  width: 54px;
+  height: 66px;
+  top: 0;
+  left: 29px;
+  border-radius: 48% 48% 45% 45%;
+  background: #b98268;
+  z-index: 2;
+}
+
+.illustration-person .body {
+  position: absolute;
+  width: 105px;
+  height: 155px;
+  bottom: 0;
+  left: 4px;
+  border-radius: 48% 48% 10% 10%;
+  background: #58664f;
+}
+
+.illustration-person.bride .head {
+  background: #c58f79;
+}
+
+.illustration-person.bride .body {
+  width: 112px;
+  height: 165px;
+  left: 0;
+  background: #f5eee1;
+  border-radius: 48% 48% 5% 5%;
+}
+
+.illustration-person.bride::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  width: 70px;
+  height: 92px;
+  top: -12px;
+  left: 20px;
+  border-radius: 50% 50% 20% 20%;
+  background: #fffdf7;
+  opacity: .95;
+}
+
+.illustration-caption {
+  position: absolute;
+  z-index: 4;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  color: #fffdf7;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 22px;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 8px rgba(50,40,30,.3);
 }
 
 @keyframes fadeIn {
@@ -551,9 +661,7 @@ a { color: inherit; }
 
 /* RSVP ENVELOPE AND CARD */
 
-.rsvp-section {
-  background: #eee6d9;
-}
+.rsvp-section { background: #eee6d9; }
 
 .rsvp-envelope {
   position: relative;
@@ -906,22 +1014,17 @@ footer {
 
   <div class="opening-content">
     <div class="small-title">Once Upon a Time</div>
-
     <h1>Naufal<br>& Firza</h1>
-
     <p class="tagline">A story written by love</p>
-
     <div class="opening-date">19 NOVEMBER 2028</div>
 
     <div class="envelope" id="openingEnvelope">
       <div class="envelope-back"></div>
-
       <div class="envelope-letter">
         <span class="eyebrow">You Are Invited</span>
         <strong>Naufal & Firza</strong>
         <small>19 NOVEMBER 2028</small>
       </div>
-
       <div class="envelope-front"></div>
       <div class="envelope-flap"></div>
       <div class="envelope-seal">N&F</div>
@@ -952,7 +1055,7 @@ footer {
       <div class="story-video-frame">
         <video
           id="storyVideo"
-          src="assets/story-video.mp4"
+          src="https://nsomkwpwsrsiozmrpwxg.supabase.co/storage/v1/object/public/wedding-assets/WhatsApp%20Video%202026-12-15%20at%2005.00.01.mp4"
           playsinline
           muted
           preload="auto"
@@ -967,21 +1070,33 @@ footer {
     </div>
   </section>
 
-  <!-- COUPLE ILLUSTRATION VIDEO -->
+  <!-- COUPLE ILLUSTRATION PLACEHOLDER -->
   <section id="coupleFilmSection">
     <div class="eyebrow">And So, Our Story Continues</div>
     <h2 class="script-title">Together, Always</h2>
 
     <div class="couple-film-frame">
-      <video
-        id="coupleFilm"
-        src="assets/couple-animation.mp4"
-        playsinline
-        muted
-        preload="auto"
-        controlslist="nodownload noplaybackrate"
-        disablepictureinpicture>
-      </video>
+      <div class="couple-illustration">
+        <div class="illustration-sun"></div>
+        <div class="illustration-arch"></div>
+
+        <span class="illustration-flower one">✿</span>
+        <span class="illustration-flower two">✿</span>
+        <span class="illustration-flower three">❀</span>
+
+        <div class="illustration-couple">
+          <div class="illustration-person groom">
+            <div class="head"></div>
+            <div class="body"></div>
+          </div>
+          <div class="illustration-person bride">
+            <div class="head"></div>
+            <div class="body"></div>
+          </div>
+        </div>
+
+        <div class="illustration-caption">Naufal & Firza</div>
+      </div>
     </div>
 
     <p class="story-note">
@@ -994,7 +1109,6 @@ footer {
     <div class="section-inner">
       <div class="eyebrow">The Big Day Is Coming</div>
       <h2 class="script-title">Counting Down to Forever</h2>
-
       <p>19 November 2028</p>
 
       <div class="countdown-grid">
@@ -1025,9 +1139,7 @@ footer {
       <h2 class="script-title">The Couple</h2>
 
       <div class="profile-card">
-        <div class="profile-image">
-          Groom Portrait
-        </div>
+        <div class="profile-image">Groom Portrait</div>
         <div class="eyebrow">The Groom</div>
         <h3 class="profile-name">Naufal</h3>
         <p class="profile-parents">
@@ -1039,9 +1151,7 @@ footer {
       <div class="divider-flower">✿ ❀ ✿</div>
 
       <div class="profile-card">
-        <div class="profile-image">
-          Bride Portrait
-        </div>
+        <div class="profile-image">Bride Portrait</div>
         <div class="eyebrow">The Bride</div>
         <h3 class="profile-name">Firza</h3>
         <p class="profile-parents">
@@ -1336,10 +1446,9 @@ async function openInvitation() {
   button.textContent = 'Opening...';
   envelope.classList.add('open');
 
-  // Start website background music from the user's click.
+  // Start background music after the guest interaction.
   startMusic();
 
-  // Allow the envelope animation to finish.
   await new Promise(resolve => setTimeout(resolve, 1100));
 
   document.getElementById('intro').style.display = 'none';
@@ -1396,7 +1505,7 @@ function updateMusicButton() {
 }
 
 /************************************************
- * STORY VIDEO -> COUPLE FILM
+ * STORY VIDEO -> COUPLE ILLUSTRATION
  ************************************************/
 
 function startStoryVideo() {
@@ -1423,31 +1532,12 @@ document.getElementById('storyVideo').addEventListener('error', function() {
 
 function showCoupleFilm() {
   const filmSection = document.getElementById('coupleFilmSection');
-  const film = document.getElementById('coupleFilm');
 
   filmSection.style.display = 'block';
 
   filmSection.scrollIntoView({
     behavior: 'smooth',
     block: 'center'
-  });
-
-  film.play().catch(error => {
-    console.error('Couple animation could not autoplay:', error);
-    finishCoupleFilm();
-  });
-}
-
-document.getElementById('coupleFilm').addEventListener('ended', finishCoupleFilm);
-
-document.getElementById('coupleFilm').addEventListener('error', function() {
-  finishCoupleFilm();
-});
-
-function finishCoupleFilm() {
-  document.getElementById('countdownSection').scrollIntoView({
-    behavior: 'smooth',
-    block: 'start'
   });
 }
 
@@ -1722,7 +1812,6 @@ async function submitRSVP() {
     document.getElementById('attendingCount').textContent =
       data.pax + ' member(s) attending.';
 
-    // Refresh QR links independently after RSVP is saved.
     invitationData.rsvpStatus = 'Sudah RSVP';
     await loadInvitationQrLinks();
 
